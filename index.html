@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Một Ngày Cùng Bạn Nhỏ — Tiếng Anh Giao Tiếp Cho Bé</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌤️</span>
+        <div>
+          <h1 class="brand-title">Một Ngày Cùng Bạn Nhỏ</h1>
+          <p class="brand-sub">Nghe dẫn tiếng Việt • Chọn câu • Luyện đọc • Luyện viết</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="star-pill" title="Số sao bé đạt được">
+          <span class="star-icon">⭐</span>
+          <span id="starCount">0</span>
+        </div>
+        <button id="btnSettings" class="icon-btn" title="Cài đặt cho phụ huynh" aria-label="Cài đặt">⚙️</button>
+        <button id="btnHome" class="icon-btn hidden" title="Chọn lại thú cưng" aria-label="Trang chủ">🏠</button>
+      </div>
+    </header>
+
+    <!-- START SCREEN: Choose Pet -->
+    <main id="screenStart" class="screen screen-start">
+      <div class="hero-card">
+        <div class="hero-badge">🎉 Dành cho bé 7 tuổi • 3 Bước: Chọn – Đọc – Viết</div>
+        <h2>Bé muốn chơi cùng bạn nhỏ nào hôm nay?</h2>
+        <p class="hero-desc">
+          Mỗi hoạt động trong ngày đều có <strong>lời dẫn tiếng Việt</strong>. Bé sẽ <strong>chọn đúng câu tiếng Anh</strong> để bạn nhỏ làm theo, sau đó <strong>luyện đọc phát âm chuẩn 🎤</strong> và <strong>luyện viết ✍️</strong> để mở khóa hoạt động tiếp theo nhé!
+        </p>
+
+        <div class="pet-grid" id="petGrid">
+          <button class="pet-card selected" data-pet="bear" type="button">
+            <div class="pet-preview" id="preview-bear"></div>
+            <h3>Gấu Milo</h3>
+            <p>Ấm áp &amp; ham ngủ</p>
+          </button>
+
+          <button class="pet-card" data-pet="cat" type="button">
+            <div class="pet-preview" id="preview-cat"></div>
+            <h3>Mèo Mimi</h3>
+            <p>Nhanh nhẹn &amp; đáng yêu</p>
+          </button>
+
+          <button class="pet-card" data-pet="dino" type="button">
+            <div class="pet-preview" id="preview-dino"></div>
+            <h3>Khủng long Dino</h3>
+            <p>Vui tính &amp; thích khám phá</p>
+          </button>
+        </div>
+
+        <button id="btnStartGame" class="btn-primary btn-big" type="button">
+          🚀 Bắt đầu ngày mới!
+        </button>
+      </div>
+    </main>
+
+    <!-- GAME SCREEN -->
+    <main id="screenGame" class="screen screen-game hidden">
+      <!-- Timeline Progress -->
+      <section class="timeline-bar" aria-label="Tiến độ trong ngày">
+        <div class="timeline-track" id="timelineTrack"></div>
+      </section>
+
+      <div class="game-layout">
+        <!-- Left / Top: Interactive Stage -->
+        <section class="stage-panel">
+          <div id="sceneStage" class="scene-stage theme-morning">
+            <div class="stage-topbar">
+              <div class="time-badge" id="sceneTimeBadge">🌅 7:00 Sáng • Thức dậy</div>
+              <button id="btnReplayAnim" class="mini-pill hidden" type="button">🔊 Nghe câu thoại</button>
+            </div>
+
+            <div id="sceneDecor" class="scene-decor" aria-hidden="true"></div>
+
+            <div id="petBubble" class="speech-bubble hidden" role="status" aria-live="polite">
+              <div class="bubble-en" id="bubbleEn"></div>
+              <div class="bubble-vi" id="bubbleVi"></div>
+            </div>
+
+            <div id="petStageWrap" class="pet-stage-wrap">
+              <div id="petCharacter" class="pet-character"></div>
+            </div>
+
+            <div id="sceneForeground" class="scene-foreground" aria-hidden="true"></div>
+            <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <!-- Right / Bottom: 3-Step Interaction Panel -->
+        <section class="control-panel">
+          <!-- Vietnamese Narrator Mission Box -->
+          <div class="mission-box">
+            <div class="mission-head">
+              <span class="mission-label">🗣️ Lời dẫn tiếng Việt</span>
+              <button id="btnNarrateVi" class="narrate-btn" type="button" title="Nghe lại lời dẫn tiếng Việt">
+                🔊 Nghe lời dẫn
+              </button>
+            </div>
+            <h2 id="missionPrompt" class="mission-prompt"></h2>
+            <p id="missionTip" class="mission-tip"></p>
+          </div>
+
+          <!-- 3-Step Mastery Stepper -->
+          <div class="step-switcher" role="tablist" aria-label="3 bước hoàn thành hoạt động">
+            <button id="stepTabChoose" class="step-pill active" role="tab" type="button">
+              <span class="step-num">1</span>
+              <span>Chọn câu</span>
+            </button>
+            <button id="stepTabRead" class="step-pill locked" role="tab" type="button">
+              <span class="step-num">2</span>
+              <span>Luyện đọc 🎤</span>
+            </button>
+            <button id="stepTabWrite" class="step-pill locked" role="tab" type="button">
+              <span class="step-num">3</span>
+              <span>Luyện gõ ⌨️</span>
+            </button>
+          </div>
+
+          <!-- STEP 1: Choose the right phrase -->
+          <div id="panelChoose" class="step-panel">
+            <div id="choicesList" class="choices-list"></div>
+          </div>
+
+          <!-- STEP 2: Guided Reading & Pronunciation Gate -->
+          <div id="panelRead" class="step-panel hidden">
+            <div class="read-coach-card">
+              <div class="coach-title">📖 Nghe mẫu và đọc theo từng từ nhé!</div>
+
+              <!-- Word-by-word highlight chips -->
+              <div id="wordChips" class="word-chips" aria-label="Các từ cần đọc"></div>
+
+              <!-- Kid-friendly Vietnamese phonetic guide -->
+              <div id="phoneticGuide" class="phonetic-guide"></div>
+              <div id="readMeaningVi" class="read-meaning-vi"></div>
+
+              <div class="coach-audio-row">
+                <button id="btnListenFull" class="coach-btn" type="button">🔊 Nghe cả câu</button>
+                <button id="btnListenSlow" class="coach-btn coach-btn-slow" type="button">🐢 Đọc chậm từng từ</button>
+              </div>
+            </div>
+
+            <div class="mic-area">
+              <p class="mic-privacy">Chỉ bật micro khi có người lớn đồng ý. Trình duyệt có thể gửi âm thanh đến dịch vụ nhận dạng giọng nói. Có thể dùng nút xác nhận để luyện đọc mà không bật micro.</p><button id="btnMic" class="mic-btn" type="button">
+                <span class="mic-icon">🎤</span>
+                <span id="micBtnText">Bấm để bé đọc to</span>
+              </button>
+              <div id="micStatus" class="mic-status">
+                Bé nghe mẫu rồi bấm nút đỏ để đọc to bằng tiếng Anh nhé! (Đọc đúng mới qua bước Luyện viết)
+              </div>
+              <button id="btnSkipMicFallback" class="link-btn hidden" type="button">
+                (Thiết bị không có micro? Phụ huynh bấm để xác nhận bé đã đọc to ➡️)
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Guided Keyboard Typing Practice -->
+          <div id="panelWrite" class="step-panel hidden">
+            <div class="write-header-card">
+              <div class="write-top-row">
+                <div class="write-target-info">
+                  <span>Từ cần gõ:</span>
+                  <strong id="writeTargetDisplay">Wake up!</strong>
+                  <span id="writeTargetMeaning" class="write-meaning">(Dậy thôi!)</span>
+                  <button id="btnListenWrite" class="mini-audio-btn" type="button" title="Nghe từ này">🔊</button>
+                </div>
+                <label class="hint-toggle">
+                  <input type="checkbox" id="optTypingHint" checked />
+                  <span>Gợi ý phím sáng</span>
+                </label>
+              </div>
+              <div id="typingProgress" class="typing-progress">Bé hãy gõ từng chữ trên bàn phím máy tính nhé!</div>
+            </div>
+
+            <div class="typing-stage">
+              <div id="letterSlots" class="letter-slots" aria-label="Ô chữ chính tả"></div>
+
+              <div class="type-input-row">
+                <input
+                  id="writeInput"
+                  class="write-input"
+                  type="text"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="Gõ trực tiếp trên bàn phím máy tính..."
+                />
+                <button id="btnClearType" class="icon-btn-sm" type="button" title="Xóa gõ lại">🔄</button>
+              </div>
+
+              <!-- Visual QWERTY Keyboard Guide -->
+              <div id="visualKeyboard" class="visual-keyboard" aria-label="Bàn phím minh họa"></div>
+            </div>
+          </div>
+
+          <!-- Feedback & Progression Bar -->
+          <div id="feedbackBox" class="feedback-box hidden" role="status" aria-live="polite">
+            <div class="feedback-text" id="feedbackText"></div>
+            <div class="feedback-actions">
+              <button id="btnGoStep2" class="btn-secondary hidden" type="button">
+                🎤 Sang Bước 2: Luyện đọc
+              </button>
+              <button id="btnGoStep3" class="btn-secondary hidden" type="button">
+                ⌨️ Sang Bước 3: Luyện gõ phím
+              </button>
+              <button id="btnNextScene" class="btn-primary hidden" type="button">
+                Hoạt động tiếp theo ➡️
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FINISH / CELEBRATION SCREEN -->
+    <main id="screenFinish" class="screen screen-finish hidden">
+      <div class="finish-card">
+        <div class="trophy-wrap">🏆</div>
+        <h2>Tuyệt vời quá! Bé đã hoàn thành 1 ngày vui vẻ!</h2>
+        <p id="finishSummary" class="finish-summary"></p>
+
+        <div class="review-box">
+          <h3>📖 8 câu tiếng Anh bé đã học hôm nay (bấm 🔊 để nghe lại)</h3>
+          <div id="reviewList" class="review-list"></div>
+        </div>
+
+        <div class="finish-actions">
+          <button id="btnPlayAgain" class="btn-primary btn-big" type="button">🔄 Chơi lại ngày mới</button>
+          <button id="btnChooseOtherPet" class="btn-secondary btn-big" type="button">🐾 Đổi bạn thú cưng</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="settingsTitle">⚙️ Cài đặt cho phụ huynh</h3>
+          <button id="btnCloseSettings" class="icon-btn" type="button" aria-label="Đóng">✖️</button>
+        </div>
+        <div class="modal-body">
+          <label class="setting-row">
+            <span>Tự động đọc lời dẫn tiếng Việt</span>
+            <input type="checkbox" id="optAutoVi" checked />
+          </label>
+          <label class="setting-row">
+            <span>Bắt buộc Đọc đúng &amp; Viết đúng mới qua màn</span>
+            <input type="checkbox" id="optStrictGate" checked />
+          </label>
+          <label class="setting-row">
+            <span>Hiện nghĩa tiếng Việt &amp; phiên âm dễ đọc</span>
+            <input type="checkbox" id="optShowVi" checked />
+          </label>
+          <label class="setting-row">
+            <span>Âm thanh hiệu ứng vui nhộn</span>
+            <input type="checkbox" id="optSfx" checked />
+          </label>
+          <label class="setting-row">
+            <span>Tốc độ giọng đọc tiếng Anh</span>
+            <select id="optSpeechRate">
+              <option value="0.75">Chậm (cho bé mới học)</option>
+              <option value="0.9" selected>Vừa phải (khuyên dùng)</option>
+              <option value="1.05">Tự nhiên</option>
+            </select>
+          </label>
+          <p class="setting-note">
+            💡 Mẹo: Chế độ luyện đọc qua micro hoạt động tốt nhất trên trình duyệt Chrome hoặc Edge có cấp quyền Micro. Nếu dùng máy không có micro, phụ huynh vẫn có nút xác nhận để bé học tiếp.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="scenes.js"></script>
+  <script src="audio.js"></script>
+  <script src="character.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
