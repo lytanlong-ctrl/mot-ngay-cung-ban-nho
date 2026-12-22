@@ -449,16 +449,15 @@
     el.readMeaningVi.classList.toggle('hidden', !state.showVi);
 
     const supported = window.GameAudio.isSpeechRecognitionSupported();
+    el.btnSkipMicFallback.classList.remove('hidden');
     if (!supported) {
       el.micStatus.textContent =
         'Trình duyệt này chưa có micro nhận diện giọng nói. Phụ huynh mở bằng Chrome/Edge hoặc bấm nút xác nhận bên dưới nhé!';
-      el.btnSkipMicFallback.classList.remove('hidden');
     } else {
       const prog = getSceneProgress(scene.id);
       el.micStatus.textContent = prog.readPassed
         ? '✅ Bé đã phát âm rất chuẩn câu này! Bé có thể đọc lại hoặc sang Bước 3.'
         : 'Bé nghe mẫu rồi bấm nút đỏ để đọc to bằng tiếng Anh nhé! (Phát âm đúng mới qua Bước 3)';
-      el.btnSkipMicFallback.classList.add('hidden');
     }
   }
 
